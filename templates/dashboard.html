@@ -1,0 +1,76 @@
+{% extends 'base.html' %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+
+<h2 style="color:#1e3c72;margin-bottom:20px;">🏠 Dashboard</h2>
+
+<!-- STATISTIK -->
+<div class="stats">
+    <div class="stat-box">
+        <div class="num">{{ jml_kategori }}</div>
+        <div class="lbl">📁 Total Kategori</div>
+    </div>
+    <div class="stat-box">
+        <div class="num">{{ jml_satuan }}</div>
+        <div class="lbl">📏 Total Satuan</div>
+    </div>
+    <div class="stat-box">
+        <div class="num">{{ jml_barang }}</div>
+        <div class="lbl">📦 Total Barang</div>
+    </div>
+    <div class="stat-box">
+        <div class="num">{{ jml_pembelian }}</div>
+        <div class="lbl">🛒 Total Transaksi</div>
+    </div>
+    <div class="stat-box" style="border-left-color:#27ae60;">
+        <div class="num" style="color:#27ae60;font-size:20px;">
+            Rp {{ "{:,.0f}".format(total_nilai) }}
+        </div>
+        <div class="lbl">💰 Total Nilai Pembelian</div>
+    </div>
+</div>
+
+<!-- WELCOME CARD -->
+<div class="card">
+    <h3>Selamat datang, {{ user }}! 👋</h3>
+    <p style="color:#666;font-size:14px;margin-top:6px;">
+        Gunakan menu sidebar untuk mengelola data.
+    </p>
+</div>
+
+<!-- INFO MENU -->
+<div class="card">
+    <h3>📋 Panduan Menu</h3>
+    <table>
+        <tr>
+            <th>Menu</th>
+            <th>Fungsi</th>
+        </tr>
+        <tr>
+            <td>📁 Kategori</td>
+            <td>Kelola master data kategori barang</td>
+        </tr>
+        <tr>
+            <td>📏 Satuan</td>
+            <td>Kelola master data satuan barang</td>
+        </tr>
+        <tr>
+            <td>📝 Data Barang</td>
+            <td>Input dan kelola data barang</td>
+        </tr>
+        <tr>
+            <td>🛒 Pembelian</td>
+            <td>Input transaksi pembelian (multi item, diskon, PPN)</td>
+        </tr>
+        <tr>
+            <td>📦 Lap. Barang Masuk</td>
+            <td>Laporan stok barang + cetak</td>
+        </tr>
+        <tr>
+            <td>🛒 Lap. Pembelian</td>
+            <td>Laporan transaksi pembelian + cetak</td>
+        </tr>
+    </table>
+</div>
+
+{% endblock %}

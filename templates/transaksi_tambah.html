@@ -1,0 +1,173 @@
+{% extends 'base.html' %}
+{% block title %}Tambah Transaksi{% endblock %}
+{% block content %}
+<h2 style="color:#1e3c72;margin-bottom:20px;">➕ Tambah Transaksi Pembelian</h2>
+
+<div class="card">
+    <h3>Header Transaksi</h3>
+    <form method="POST" action="/transaksi/tambah" id="formTransaksi">
+        <div class="form-row">
+            <div class="form-group">
+                <label>No Faktur</label>
+                <input type="text" name="no_faktur" placeholder="Cth: INV-2026-001" required>
+            </div>
+            <div class="form-group">
+                <label>Supplier</label>
+                <input type="text" name="supplier" placeholder="Nama supplier" required>
+            </div>
+            <div class="form-group">
+                <label>Tanggal</label>
+                <input type="date" name="tanggal" value="{{ now }}" required>
+            </div>
+            <div class="form-group">
+                <label>PPN (%)</label>
+                <input type="number" name="ppn" id="ppn" value="11"
+                       min="0" max="100" step="0.1"
+                       oninput="hitungTotal()">
+            </div>
+        </div>
+
+        <!-- TABEL DETAIL BARANG -->
+        <h3 style="margin:20px 0 14px;">Detail Barang</h3>
+        <table id="tabelDetail">
+            <tr>
+                <th>Barang</th>
+                <th>Jumlah</th>
+                <th>Harga Satuan</th>
+                <th>Diskon (%)</th>
+                <th>Subtotal</th>
+                <th>
+                    <button type="button" class="btn btn-primary"
+                            style="font-size:12px;padding:4px 10px;"
+                            onclick="tambahBaris()">➕ Baris</button>
+                </th>
+            </tr>
+            <tbody id="detailBody">
+                <!-- Baris awal -->
+                <tr>
+                    <td>
+                        <select name="barang_id[]" class="sel-barang"
+                                onchange="isiHarga(this)" required
+                                style="padding:8px;border:1px solid #ddd;border-radius:6px;width:100%;">
+                            <option value="">-- Pilih Barang --</option>
+                            {% for b in barangs %}
+                            <option value="{{ b.id }}" data-harga="{{ b.harga }}">
+                                {{ b.nama_barang }} ({{ b.satuan or '-' }})
+                            </option>
+                            {% endfor %}
+                        </select>
+                    </td>
+                    <td><input type="number" name="jumlah[]" class="inp-jumlah"
+                               min="1" value="1" oninput="hitungBaris(this)" required
+                               style="width:80px;padding:8px;border:1px solid #ddd;border-radius:6px;"></td>
+                    <td><input type="number" name="harga[]" class="inp-harga"
+                               min="0" value="0" oninput="hitungBaris(this)"
+                               style="width:130px;padding:8px;border:1px solid #ddd;border-radius:6px;"></td>
+                    <td><input type="number" name="diskon[]" class="inp-diskon"
+                               min="0" max="100" value="0" oninput="hitungBaris(this)"
+                               style="width:70px;padding:8px;border:1px solid #ddd;border-radius:6px;"></td>
+                    <td class="subtotal-cell" style="font-weight:600;">Rp 0</td>
+                    <td><button type="button" class="btn btn-danger"
+                                style="font-size:12px;padding:4px 10px;"
+                                onclick="hapusBaris(this)">🗑</button></td>
+                </tr>
+            </tbody>
+        </table>
+
+        <!-- RINGKASAN TOTAL -->
+        <div style="margin-top:20px;background:#f5f8ff;padding:16px;border-radius:10px;">
+            <table style="width:300px;margin-left:auto;font-size:14px;">
+                <tr>
+                    <td style="padding:4px 8px;color:#555;">Subtotal</td>
+                    <td style="padding:4px 8px;font-weight:600;" id="showSubtotal">Rp 0</td>
+                </tr>
+                <tr>
+                    <td style="padding:4px 8px;color:#555;">PPN (<span id="showPpnPct">11</span>%)</td>
+                    <td style="padding:4px 8px;font-weight:600;" id="showPpn">Rp 0</td>
+                </tr>
+                <tr style="border-top:2px solid #2a5298;">
+                    <td style="padding:8px;color:#1e3c72;font-weight:700;font-size:15px;">TOTAL</td>
+                    <td style="padding:8px;color:#1e3c72;font-weight:700;font-size:15px;" id="showTotal">Rp 0</td>
+                </tr>
+            </table>
+        </div>
+
+        <div style="margin-top:20px;display:flex;gap:10px;">
+            <button type="submit" class="btn btn-primary">💾 Simpan Transaksi</button>
+            <a href="/transaksi" class="btn"
+               style="background:#95a5a6;color:white;">❌ Batal</a>
+        </div>
+    </form>
+</div>
+
+<script>
+// Template baris baru
+function getBarisBaru() {
+    const barangs = document.querySelector('.sel-barang').innerHTML;
+    return `<tr>
+        <td><select name="barang_id[]" class="sel-barang" onchange="isiHarga(this)" required
+                style="padding:8px;border:1px solid #ddd;border-radius:6px;width:100%;">
+            ${barangs}
+        </select></td>
+        <td><input type="number" name="jumlah[]" class="inp-jumlah"
+                   min="1" value="1" oninput="hitungBaris(this)" required
+                   style="width:80px;padding:8px;border:1px solid #ddd;border-radius:6px;"></td>
+        <td><input type="number" name="harga[]" class="inp-harga"
+                   min="0" value="0" oninput="hitungBaris(this)"
+                   style="width:130px;padding:8px;border:1px solid #ddd;border-radius:6px;"></td>
+        <td><input type="number" name="diskon[]" class="inp-diskon"
+                   min="0" max="100" value="0" oninput="hitungBaris(this)"
+                   style="width:70px;padding:8px;border:1px solid #ddd;border-radius:6px;"></td>
+        <td class="subtotal-cell" style="font-weight:600;">Rp 0</td>
+        <td><button type="button" class="btn btn-danger"
+                    style="font-size:12px;padding:4px 10px;"
+                    onclick="hapusBaris(this)">🗑</button></td>
+    </tr>`;
+}
+
+function tambahBaris() {
+    document.getElementById('detailBody').insertAdjacentHTML('beforeend', getBarisBaru());
+}
+
+function hapusBaris(btn) {
+    const rows = document.querySelectorAll('#detailBody tr');
+    if (rows.length <= 1) { alert('Minimal 1 barang!'); return; }
+    btn.closest('tr').remove();
+    hitungTotal();
+}
+
+function isiHarga(sel) {
+    const opt = sel.options[sel.selectedIndex];
+    const harga = opt.getAttribute('data-harga') || 0;
+    const row = sel.closest('tr');
+    row.querySelector('.inp-harga').value = harga;
+    hitungBaris(row.querySelector('.inp-harga'));
+}
+
+function hitungBaris(inp) {
+    const row = inp.closest('tr');
+    const jml = parseFloat(row.querySelector('.inp-jumlah').value) || 0;
+    const hrg = parseFloat(row.querySelector('.inp-harga').value) || 0;
+    const dsk = parseFloat(row.querySelector('.inp-diskon').value) || 0;
+    const sub = jml * hrg * (1 - dsk / 100);
+    row.querySelector('.subtotal-cell').textContent = 'Rp ' + sub.toLocaleString('id-ID');
+    hitungTotal();
+}
+
+function hitungTotal() {
+    let subtotal = 0;
+    document.querySelectorAll('.subtotal-cell').forEach(td => {
+        const val = td.textContent.replace('Rp ', '').replace(/\./g, '').replace(',', '.');
+        subtotal += parseFloat(val) || 0;
+    });
+    const ppn = parseFloat(document.getElementById('ppn').value) || 0;
+    const nilaiPpn = subtotal * ppn / 100;
+    const total = subtotal + nilaiPpn;
+
+    document.getElementById('showSubtotal').textContent = 'Rp ' + subtotal.toLocaleString('id-ID');
+    document.getElementById('showPpn').textContent      = 'Rp ' + nilaiPpn.toLocaleString('id-ID');
+    document.getElementById('showTotal').textContent    = 'Rp ' + total.toLocaleString('id-ID');
+    document.getElementById('showPpnPct').textContent   = ppn;
+}
+</script>
+{% endblock %}

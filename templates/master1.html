@@ -1,0 +1,45 @@
+{% extends 'base.html' %}
+{% block title %}Master Kategori{% endblock %}
+{% block content %}
+<h2 style="color:#1e3c72;margin-bottom:20px;">📁 Master Data Kategori</h2>
+
+<div class="card">
+    <h3>Tambah Kategori</h3>
+    <form method="POST" action="/kategori/tambah">
+        <div class="form-row">
+            <div class="form-group">
+                <label>Kode</label>
+                <input type="text" name="kode" placeholder="Cth: KAT001" required>
+            </div>
+            <div class="form-group">
+                <label>Nama Kategori</label>
+                <input type="text" name="nama" placeholder="Nama kategori" required>
+            </div>
+            <div class="form-group">
+                <label>Keterangan</label>
+                <input type="text" name="keterangan" placeholder="Opsional">
+            </div>
+        </div>
+        <button class="btn btn-primary" type="submit">➕ Tambah</button>
+    </form>
+</div>
+
+<div class="card">
+    <h3>Daftar Kategori</h3>
+    <table>
+        <tr><th>No</th><th>Kode</th><th>Nama</th><th>Keterangan</th><th>Aksi</th></tr>
+        {% for row in data %}
+        <tr>
+            <td>{{ loop.index }}</td>
+            <td>{{ row.kode }}</td>
+            <td>{{ row.nama }}</td>
+            <td>{{ row.keterangan or '-' }}</td>
+            <td><a href="/kategori/hapus/{{ row.id }}" class="btn btn-danger"
+                   onclick="return confirm('Hapus data ini?')">🗑 Hapus</a></td>
+        </tr>
+        {% else %}
+        <tr><td colspan="5" style="text-align:center;color:#999;">Belum ada data</td></tr>
+        {% endfor %}
+    </table>
+</div>
+{% endblock %}

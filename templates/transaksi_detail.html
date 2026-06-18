@@ -1,0 +1,51 @@
+{% extends 'base.html' %}
+{% block title %}Detail Transaksi{% endblock %}
+{% block content %}
+<h2 style="color:#1e3c72;margin-bottom:20px;">🔍 Detail Transaksi</h2>
+
+<div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:18px;">
+        <h3>Info Transaksi</h3>
+        <a href="/transaksi" class="btn" style="background:#95a5a6;color:white;">← Kembali</a>
+    </div>
+    <table style="width:auto;">
+        <tr><td style="padding:6px 16px;color:#555;font-weight:600;">No Faktur</td>
+            <td>: <b>{{ header.no_faktur }}</b></td></tr>
+        <tr><td style="padding:6px 16px;color:#555;font-weight:600;">Supplier</td>
+            <td>: {{ header.supplier }}</td></tr>
+        <tr><td style="padding:6px 16px;color:#555;font-weight:600;">Tanggal</td>
+            <td>: {{ header.tanggal }}</td></tr>
+        <tr><td style="padding:6px 16px;color:#555;font-weight:600;">PPN</td>
+            <td>: {{ header.ppn }}%</td></tr>
+        <tr><td style="padding:6px 16px;color:#555;font-weight:600;">Total</td>
+            <td>: <b style="color:#1e3c72;">Rp {{ "{:,.0f}".format(header.total) }}</b></td></tr>
+        <tr><td style="padding:6px 16px;color:#555;font-weight:600;">Dibuat Oleh</td>
+            <td>: {{ header.created_by }}</td></tr>
+    </table>
+</div>
+
+<div class="card">
+    <h3>Detail Barang</h3>
+    <table>
+        <tr>
+            <th>No</th><th>Nama Barang</th><th>Jumlah</th>
+            <th>Satuan</th><th>Harga</th><th>Diskon</th><th>Subtotal</th>
+        </tr>
+        {% for row in detail %}
+        <tr>
+            <td>{{ loop.index }}</td>
+            <td>{{ row.nama_barang }}</td>
+            <td>{{ row.jumlah }}</td>
+            <td>{{ row.satuan or '-' }}</td>
+            <td>Rp {{ "{:,.0f}".format(row.harga) }}</td>
+            <td>{{ row.diskon }}%</td>
+            <td>Rp {{ "{:,.0f}".format(row.subtotal) }}</td>
+        </tr>
+        {% endfor %}
+        <tr style="font-weight:bold;background:#f0f4ff;">
+            <td colspan="6" style="text-align:right;">Total (inc. PPN {{ header.ppn }}%)</td>
+            <td>Rp {{ "{:,.0f}".format(header.total) }}</td>
+        </tr>
+    </table>
+</div>
+{% endblock %}

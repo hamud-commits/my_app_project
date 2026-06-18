@@ -1,0 +1,45 @@
+{% extends 'base.html' %}
+{% block title %}Master Satuan{% endblock %}
+{% block content %}
+<h2 style="color:#1e3c72;margin-bottom:20px;">📏 Master Data Satuan</h2>
+
+<div class="card">
+    <h3>Tambah Satuan</h3>
+    <form method="POST" action="/satuan/tambah">
+        <div class="form-row">
+            <div class="form-group">
+                <label>Kode</label>
+                <input type="text" name="kode" placeholder="Cth: SAT001" required>
+            </div>
+            <div class="form-group">
+                <label>Nama Satuan</label>
+                <input type="text" name="nama" placeholder="Cth: Kilogram" required>
+            </div>
+            <div class="form-group">
+                <label>Singkatan</label>
+                <input type="text" name="singkatan" placeholder="Cth: Kg">
+            </div>
+        </div>
+        <button class="btn btn-primary" type="submit">➕ Tambah</button>
+    </form>
+</div>
+
+<div class="card">
+    <h3>Daftar Satuan</h3>
+    <table>
+        <tr><th>No</th><th>Kode</th><th>Nama</th><th>Singkatan</th><th>Aksi</th></tr>
+        {% for row in data %}
+        <tr>
+            <td>{{ loop.index }}</td>
+            <td>{{ row.kode }}</td>
+            <td>{{ row.nama }}</td>
+            <td>{{ row.singkatan or '-' }}</td>
+            <td><a href="/satuan/hapus/{{ row.id }}" class="btn btn-danger"
+                   onclick="return confirm('Hapus data ini?')">🗑 Hapus</a></td>
+        </tr>
+        {% else %}
+        <tr><td colspan="5" style="text-align:center;color:#999;">Belum ada data</td></tr>
+        {% endfor %}
+    </table>
+</div>
+{% endblock %}

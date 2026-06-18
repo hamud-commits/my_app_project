@@ -1,0 +1,60 @@
+{% extends 'base.html' %}
+{% block title %}Laporan Barang Masuk{% endblock %}
+{% block content %}
+
+<div class="no-print" style="margin-bottom:16px;display:flex;gap:10px;align-items:center;">
+    <h2 style="color:#1e3c72;">📦 Laporan Barang Masuk</h2>
+    <button class="btn btn-primary" onclick="window.print()" style="margin-left:auto;">
+        🖨️ Cetak / Print
+    </button>
+</div>
+
+<div class="card" id="print-area">
+    <div style="text-align:center;margin-bottom:20px;">
+        <h2 style="color:#1e3c72;">LAPORAN BARANG MASUK</h2>
+        <p style="color:#666;font-size:13px;">Dicetak pada: {{ now }}</p>
+        <hr style="margin-top:10px;">
+    </div>
+
+    <table>
+        <tr>
+            <th>No</th>
+            <th>Nama Barang</th>
+            <th>Kategori</th>
+            <th>Stok</th>
+            <th>Satuan</th>
+            <th>Harga Satuan</th>
+            <th>Total Nilai</th>
+            <th>Keterangan</th>
+        </tr>
+        {% for row in data %}
+        <tr>
+            <td>{{ loop.index }}</td>
+            <td>{{ row.nama_barang }}</td>
+            <td>{{ row.nama_kategori or '-' }}</td>
+            <td>{{ row.jumlah }}</td>
+            <td>{{ row.singkatan or row.nama_satuan or '-' }}</td>
+            <td>Rp {{ "{:,.0f}".format(row.harga) }}</td>
+            <td>Rp {{ "{:,.0f}".format(row.jumlah * row.harga) }}</td>
+            <td>{{ row.keterangan or '-' }}</td>
+        </tr>
+        {% else %}
+        <tr><td colspan="8" style="text-align:center;color:#999;">Belum ada data</td></tr>
+        {% endfor %}
+        <tr style="font-weight:bold;background:#f0f4ff;">
+            <td colspan="6" style="text-align:right;">TOTAL NILAI KESELURUHAN</td>
+            <td>Rp {{ "{:,.0f}".format(total) }}</td>
+            <td></td>
+        </tr>
+    </table>
+</div>
+
+<style>
+@media print {
+    .no-print, .sidebar, .navbar { display: none !important; }
+    .content { margin: 0 !important; padding: 0 !important; }
+    .card { box-shadow: none !important; }
+    body { background: white !important; }
+}
+</style>
+{% endblock %}

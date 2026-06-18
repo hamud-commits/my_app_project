@@ -1,0 +1,45 @@
+{% extends 'base.html' %}
+{% block title %}Transaksi Pembelian{% endblock %}
+{% block content %}
+<h2 style="color:#1e3c72;margin-bottom:20px;">🛒 Transaksi Pembelian</h2>
+
+<div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:18px;">
+        <h3>Daftar Transaksi</h3>
+        <a href="/transaksi/tambah" class="btn btn-primary">➕ Tambah Transaksi</a>
+    </div>
+    <table>
+        <tr>
+            <th>No</th>
+            <th>No Faktur</th>
+            <th>Supplier</th>
+            <th>Tanggal</th>
+            <th>Jml Item</th>
+            <th>PPN %</th>
+            <th>Total</th>
+            <th>Dibuat Oleh</th>
+            <th>Aksi</th>
+        </tr>
+        {% for row in data %}
+        <tr>
+            <td>{{ loop.index }}</td>
+            <td><b>{{ row.no_faktur }}</b></td>
+            <td>{{ row.supplier }}</td>
+            <td>{{ row.tanggal }}</td>
+            <td style="text-align:center;">{{ row.jml_item }}</td>
+            <td style="text-align:center;">{{ row.ppn }}%</td>
+            <td><b>Rp {{ "{:,.0f}".format(row.total) }}</b></td>
+            <td>{{ row.created_by }}</td>
+            <td style="display:flex;gap:6px;">
+                <a href="/transaksi/detail/{{ row.id }}" class="btn btn-primary"
+                   style="font-size:12px;padding:5px 10px;">🔍 Detail</a>
+                <a href="/transaksi/hapus/{{ row.id }}" class="btn btn-danger"
+                   onclick="return confirm('Hapus transaksi ini? Stok barang akan dikembalikan!')">🗑</a>
+            </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="9" style="text-align:center;color:#999;">Belum ada transaksi</td></tr>
+        {% endfor %}
+    </table>
+</div>
+{% endblock %}

@@ -381,6 +381,10 @@ def laporan_pembelian():
     now = datetime.now().strftime('%d-%m-%Y %H:%M')
     return render_template('laporan_pembelian.html', data=data, total=total, now=now)
 
-if __name__ == '__main__':
+import os
+if __name__ == "__main__":
     init_db()
-    app.run(debug=False, host='0.0.0.0', port=5000)
+    app.run(
+        host="0.0.0.0",
+        port=int(os.environ.get("PORT", 5000))
+    )
